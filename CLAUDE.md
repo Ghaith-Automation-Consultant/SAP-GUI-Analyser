@@ -65,7 +65,7 @@ Pure-Python dataclass in `core/sap_com.py`. All fields are scalars (no COM refs)
 
 - `get_scripting_engine()` — the live GuiApplication
 - `session_for_id(app, id)` — session owning an absolute ID; else the active session; else the first
-- `find_element(app, id)` — resolves absolute IDs via `app.findById`, relative ones via the session
+- `find_element(app, id)` — picks the owning session, then calls `session.findById(relative_id(id))`; the relative form works on real SAP GUI and on GUI Sandbox (which has no application-level `findById` or `ActiveSession`)
 - `window_id_for(id)` — absolute ID of the containing window
 - `relative_id(id)` — strips `/app/con[N]/ses[M]/`; use it for any generated code, since generated scripts call `session.findById("wnd[0]/...")`
 
@@ -85,7 +85,11 @@ Don't reassign a `self._*_thread` attribute while the old thread is still runnin
 
 ### Settings
 
-The chosen theme is saved with `QSettings("SAP-GUI-Analyser", "SAP-GUI-Analyser")` (`ui/settings_widget.py`). The Element Library is stored in `~/.sap_gui_analyser/elements.json`.
+Always get the settings store from `app_settings()` in `ui/settings_widget.py` (the registry by default). It honours `QSettings.defaultFormat()`, so tests must call `QSettings.setDefaultFormat(IniFormat)` and `setPath(...)` to a temp folder to keep the user's registry untouched. The Element Library is stored in `~/.sap_gui_analyser/elements.json`; tests must not call `_save_data()` against it.
+
+### Screenshots
+
+`docs/assets/screenshots/` holds the README images. They are captured by running the app against GUI Sandbox (a local SAP GUI simulator, `python main.py --env NL` in that repo) and grabbing each tab with `QWidget.grab()`. Use fictional sandbox data only — never screenshots of a live SAP system.
 
 ### Filter
 

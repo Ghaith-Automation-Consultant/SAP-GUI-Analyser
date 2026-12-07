@@ -219,10 +219,15 @@ def session_for_id(app, elem_id: str = ""):
 
 
 def find_element(app, elem_id: str):
-    """Resolve an absolute or session-relative element ID to a live object."""
-    if (elem_id or "").startswith("/app/"):
-        return app.findById(elem_id)
-    return session_for_id(app).findById(elem_id)
+    """Resolve an absolute or session-relative element ID to a live object.
+
+    The owning session is picked from the ID, then the lookup uses the
+    session-relative form (``wnd[0]/...``), which every SAP GUI Scripting
+    implementation accepts.
+    """
+    sess = session_for_id(app, elem_id)
+    rel = relative_id(elem_id)
+    return sess.findById(rel) if rel else sess
 
 
 def window_id_for(elem_id: str) -> str:

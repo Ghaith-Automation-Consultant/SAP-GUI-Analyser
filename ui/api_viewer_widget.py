@@ -331,7 +331,7 @@ class ApiViewerWidget(QWidget):
         splitter.addWidget(self._detail)
         splitter.setSizes([240, 860])
 
-        root.addWidget(splitter)
+        root.addWidget(splitter, 1)
 
     # ------------------------------------------------------------------
     # Tree population

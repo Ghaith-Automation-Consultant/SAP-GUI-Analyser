@@ -383,7 +383,7 @@ class _ScreenDiffPane(QWidget):
         self._tree.setAlternatingRowColors(True)
         self._tree.setFont(_MONO)
         self._tree.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        root.addWidget(self._tree)
+        root.addWidget(self._tree, 1)
 
     # ------------------------------------------------------------------
 
@@ -528,4 +528,4 @@ class ComparatorWidget(QWidget):
         self._stack = QStackedWidget()
         self._stack.addWidget(_CodeDiffPane())
         self._stack.addWidget(_ScreenDiffPane())
-        root.addWidget(self._stack)
+        root.addWidget(self._stack, 1)

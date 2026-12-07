@@ -219,7 +219,7 @@ class RecorderWidget(QWidget):
             "Click  ▶ Start Recording  to capture SAP GUI actions.\n"
             "Recorded code will appear here after you click  ■ Stop."
         )
-        root.addWidget(self._editor)
+        root.addWidget(self._editor, 1)
 
         self._highlighter = None
         self._set_highlighter(self._lang)

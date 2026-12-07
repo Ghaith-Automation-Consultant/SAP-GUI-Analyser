@@ -313,7 +313,7 @@ class ElementsWidget(QWidget):
 
         splitter.addWidget(detail_w)
         splitter.setSizes([420, 360])
-        root.addWidget(splitter)
+        root.addWidget(splitter, 1)
 
     # ── tree ─────────────────────────────────────────────────────────────
 
@@ -339,6 +339,9 @@ class ElementsWidget(QWidget):
 
             grp_item.setExpanded(True)
 
+        # Fit Name and Type to their content so they aren't cut off
+        self._tree.resizeColumnToContents(0)
+        self._tree.resizeColumnToContents(1)
         self._tree.blockSignals(False)
         self._restore_selection(prev_key)
 

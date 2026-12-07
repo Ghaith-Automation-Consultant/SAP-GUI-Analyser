@@ -24,7 +24,7 @@ Scripting Tracker - Development Tool for SAP GUI S... - SAP Community.html
 Scripting Tracker - Development Tool for SAP GUI S... - SAP Community_files/
 # Upstream Scripting Tracker download
 SAP-Scripting-tracker-main/
-# Closed-source reference binaries (third-party, not redistributable)
+# Scripting Tracker binaries by Stefan Schnell (MIT), kept locally for reference
 reference app/
 
 # ── Editors / OS ─────────────────────────────────────────────────────

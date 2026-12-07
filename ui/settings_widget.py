@@ -10,14 +10,24 @@ from PyQt6.QtWidgets import (
 
 from ui.themes import DEFAULT_THEME, THEMES
 
-# Stored in the registry under HKCU\Software\SAP-GUI-Analyser
+# By default stored in the registry under
+# HKCU\Software\SAP-GUI-Analyser\SAP-GUI-Analyser
 _ORG = _APP = "SAP-GUI-Analyser"
 _THEME_KEY = "appearance/theme"
 
 
+def app_settings() -> QSettings:
+    """The app's settings store.
+
+    Uses QSettings.defaultFormat() (the registry unless changed), so tests
+    can redirect it to an INI file with setDefaultFormat/setPath.
+    """
+    return QSettings(QSettings.defaultFormat(), QSettings.Scope.UserScope, _ORG, _APP)
+
+
 def saved_theme() -> str:
     """Return the theme chosen in a previous run, or the default."""
-    name = QSettings(_ORG, _APP).value(_THEME_KEY, DEFAULT_THEME, type=str)
+    name = app_settings().value(_THEME_KEY, DEFAULT_THEME, type=str)
     return name if name in THEMES else DEFAULT_THEME
 
 
@@ -78,7 +88,7 @@ class SettingsWidget(QWidget):
 
     def _on_theme_toggled(self, checked: bool, name: str):
         if checked:
-            QSettings(_ORG, _APP).setValue(_THEME_KEY, name)
+            app_settings().setValue(_THEME_KEY, name)
             self.theme_changed.emit(THEMES[name])
 
     def set_theme(self, name: str):

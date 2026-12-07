@@ -358,7 +358,7 @@ class AnalyzerWidget(QWidget):
 
         h_split.addWidget(v_split)
         h_split.setSizes([480, 380])
-        root.addWidget(h_split)
+        root.addWidget(h_split, 1)
 
     def _build_actions_panel(self) -> QWidget:
         panel = QWidget()

@@ -1,115 +1,231 @@
+<div align="center">
+
 # SAP-GUI-Analyser
 
-An open-source Python + PyQt6 IDE for SAP GUI scripting by **Ghaith ABDESSALEM**. Browse live screen elements, test scripting actions, save an element library, record interactions, and run automation scripts — all from a single desktop tool.
+### See every element on an SAP GUI screen, try it live, and turn what you do into Python.
 
-## Requirements
+A desktop IDE for SAP GUI Scripting, written in Python and PyQt6.<br>
+Browse the live element tree, test actions on one control, record a flow, and keep the IDs you need.
 
-- Windows 10/11
-- Python 3.10+
-- SAP GUI for Windows with scripting enabled
-- An active SAP session (for Analyzer, Recorder, and Comparator features)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-2a78d6)](#quick-start)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows-2a78d6)](#quick-start)
+[![UI: PyQt6](https://img.shields.io/badge/UI-PyQt6-2a78d6)](requirements.txt)
+[![Try it without SAP](https://img.shields.io/badge/try%20it-without%20SAP-1baf7a)](#try-it-without-an-sap-system)
 
-## Installation
+<img src="docs/assets/screenshots/analyzer.png" alt="Analyzer tab: the element tree of an SE16 results screen, the properties of the selected ALV grid, and a Get Cell Value action that returned 'SX'" width="860">
 
-Using a virtual environment is recommended:
+<sub>The Analyzer reading a live session: the ALV grid is selected and <b>Get Cell Value</b> has just returned row 0 of column <code>CARRID</code>.</sub>
 
-```powershell
+</div>
+
+> **Independent project.** SAP-GUI-Analyser is not affiliated with, endorsed by, or sponsored by SAP SE. SAP and SAP GUI are trademarks of SAP SE, used here only to describe interoperability.
+
+## Why SAP-GUI-Analyser?
+
+Writing an SAP GUI script usually means recording a flow, reading the generated VBScript, guessing the right element ID, and re-running everything to test one line. SAP-GUI-Analyser lets you look at the screen as the scripting API sees it, and try one element at a time.
+
+| | SAP GUI's built-in recorder | SAP-GUI-Analyser |
+|---|---|---|
+| **Element IDs** | Only the ones your recording touched | The full live tree of every open session, with properties |
+| **Testing one step** | Re-run the whole script | Pick an element and an action, click **Execute** |
+| **Output** | VBScript | Python, or the raw VBScript |
+| **Reusing IDs** | Copy them out of old scripts | A grouped Element Library with ready-to-paste code |
+| **API reference** | SAP Help Portal, in a browser | Built in and searchable: 37 types, 154 properties, 78 methods |
+| **What changed on screen** | Compare by eye | Screen Diff of two snapshots, property by property |
+
+## What you get
+
+- 🔍 **Analyzer:** every open session as a tree, with each element's ID, type, text, and position. Filter by ID, name, text, or type, and press F5 to refresh.
+- ▶️ **Live actions:** 41 actions for 20 control types: read or set text, press buttons, tick checkboxes, pick combo-box entries, send virtual keys, and read or edit cells in tables, ALV grids, and trees. Each one runs against the element's own session.
+- 🎯 **On-screen highlight:** a red frame marks the selected element on the SAP window, positioned correctly on scaled (high-DPI) displays.
+- 📚 **Element Library:** save elements in named groups, add notes, export or import them as JSON, and copy generated Python for each one.
+- ⏺️ **Recorder:** start SAP's own recorder from the app, then get the recording as clean Python: string literals, `&` joins, `_` line continuations, and method calls are all converted. Run or save the result.
+- 📖 **API Viewer:** the SAP GUI Scripting API as a searchable reference, with read/write access, method signatures, and return types.
+- 🔀 **Comparator:** a side-by-side diff of two scripts, or a Screen Diff of two captures that lists added, removed, and changed elements.
+- 🎨 **Three themes:** Dark, Light, and SAP Blue, remembered between runs.
+
+## Take a look
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/recorder.png" alt="Recorder tab showing a converted SE16 recording as Python"><br><b>Recorder</b>: an SE16 recording converted to Python, ready to run or save</td>
+    <td width="50%"><img src="docs/assets/screenshots/element-library.png" alt="Element Library tab with two groups of saved elements and generated code for an ALV grid"><br><b>Element Library</b>: saved elements in groups, with generated code</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/api-viewer.png" alt="API Viewer showing the properties and methods of GuiGridView"><br><b>API Viewer</b>: properties and methods of <code>GuiGridView</code></td>
+    <td width="50%"><img src="docs/assets/screenshots/comparator.png" alt="Screen Diff listing elements added and removed between the SE16 selection and results screens"><br><b>Screen Diff</b>: what changed between the SE16 selection and results screens</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/assets/screenshots/theme-dark.png" alt="Analyzer in the Dark theme"><br><b>Dark</b></td>
+    <td width="33%"><img src="docs/assets/screenshots/theme-light.png" alt="Analyzer in the Light theme"><br><b>Light</b></td>
+    <td width="33%"><img src="docs/assets/screenshots/theme-sap-blue.png" alt="Analyzer in the SAP Blue theme"><br><b>SAP Blue</b></td>
+  </tr>
+</table>
+
+## How it works
+
+All COM calls run on background threads. Each thread turns the live objects into plain Python snapshots before handing them to the UI, so the interface never blocks and COM objects never cross threads.
+
+```mermaid
+flowchart LR
+    SAP["SAP GUI<br>GetObject SAPGUI"]
+
+    subgraph workers["Background threads (COM)"]
+        WALK["Tree walker"]
+        ACT["Action runner"]
+        REC["Recorder"]
+    end
+
+    SNAP[("SapElement<br>snapshots")]
+
+    subgraph ui["PyQt6 desktop app"]
+        AN["Analyzer"]
+        LIB["Element Library"]
+        RECT["Recorder tab"]
+        CMP["Comparator"]
+    end
+
+    SAP --> WALK --> SNAP
+    SNAP --> AN
+    SNAP --> CMP
+    AN --> LIB
+    AN -- "element ID + action" --> ACT --> SAP
+    REC -- "session.Record" --> SAP
+    REC -- "VBScript → Python" --> RECT
+```
+
+## Quick start
+
+```bash
+git clone https://github.com/Ghaith-Automation-Consultant/SAP-GUI-Analyser.git
+cd SAP-GUI-Analyser
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe main.py
+```
+
+You need Windows, Python 3.10 or later, and either SAP GUI for Windows with scripting enabled or [GUI Sandbox](#try-it-without-an-sap-system).
+
+1. Open an SAP session, then press **Refresh (F5)** in the Analyzer.
+2. Select an element to see its properties and highlight it on screen.
+3. Pick an action, fill in its parameters, and click **Execute**.
+4. Double-click an element to copy its ID, or click **Save to Library**.
+
+### Enable SAP GUI scripting
+
+- **In SAP GUI:** Options → Accessibility & Scripting → Scripting. Tick **Enable scripting**. Leave **Notify when a script attaches** on if you want to see each connection.
+- **On the server:** an administrator sets the profile parameter `sapgui/user_scripting = TRUE`.
+
+## Try it without an SAP system
+
+[GUI Sandbox](https://github.com/Ghaith-Automation-Consultant/GUI_Sandbox) is a local simulator of the SAP GUI Scripting object model. It registers as `SAPGUI`, so SAP-GUI-Analyser connects to it exactly as it would to SAP GUI. Every screenshot on this page was taken that way, against fictional sample data.
+
+```bash
+# Terminal 1: start the sandbox (close SAP Logon first)
+git clone https://github.com/Ghaith-Automation-Consultant/GUI_Sandbox.git
+cd GUI_Sandbox
+pip install -r requirements.txt
+python main.py --env NL
+
+# Terminal 2: start SAP-GUI-Analyser and press F5
 python main.py
 ```
 
-Or without activating the venv:
+In the sandbox, open `SE16`, enter `SFLIGHT`, and press F7 then F8. In the Analyzer, select the results grid, choose **Get Cell Value**, and read row `0`, column `CARRID`.
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe main.py
+GUI Sandbox doesn't implement recording or window handles, so use a real SAP GUI to try the Recorder and the **Show** button.
+
+## From recording to Python
+
+SAP's recorder writes VBScript. The Recorder tab converts each line and wraps it in a script that checks the connection and session first and restores input history at the end.
+
+<table>
+<tr><th>Recorded VBScript</th><th>Generated Python</th></tr>
+<tr><td>
+
+```vb
+session.findById("wnd[0]").sendVKey 0
+session.findById("wnd[0]/usr/ctxtP_FILE").text = "C:\temp\out.txt"
+session.findById("wnd[0]/usr/txtNAME").text = "A" & _
+    "B"
+session.findById("wnd[0]/usr/cntlGRID1/shellcont/shell").setCurrentCell -1,"MATNR"
 ```
 
-## Features
+</td><td>
 
-### Analyzer
-Browse the live SAP GUI element tree for every open session. Select an element to see all its properties and test scripting actions against the live SAP session.
+```python
+session.findById("wnd[0]").sendVKey(0)
+session.findById("wnd[0]/usr/ctxtP_FILE").text = "C:\\temp\\out.txt"
+session.findById("wnd[0]/usr/txtNAME").text = "A" + "B"
+session.findById("wnd[0]/usr/cntlGRID1/shellcont/shell").setCurrentCell(-1,"MATNR")
+```
 
-- Filter tree by ID, name, text, or type
-- F5 / Refresh to re-scan all open sessions
-- Red-border overlay highlights the selected element on screen
-- **☆ Save to Library** — save any element to the Element Library tab
-- **Actions panel** — pick an action applicable to the selected element type, fill in parameters, and click Execute to run it live (read text, set values, press buttons, send VKeys, grid/table/tree operations, and more)
+</td></tr>
+</table>
 
-### Element Library
-A UiPath-style element catalogue. Save elements from the Analyzer to build a reusable library.
+## By the numbers
 
-- Organise elements into named groups (create, rename, delete)
-- Right-click context menu: Copy ID, Copy Code, Move to Group, Rename, Delete
-- Double-click any element to copy its ID to the clipboard
-- **Generated code** pane shows ready-to-paste Python snippets for the selected element
-- Edit-in-place notes per element
-- Export / Import library as JSON
+<table>
+  <tr>
+    <td align="center"><h3>6</h3>tools in one window</td>
+    <td align="center"><h3>41</h3>live actions</td>
+    <td align="center"><h3>37</h3>API types documented</td>
+    <td align="center"><h3>3</h3>themes</td>
+  </tr>
+</table>
 
-### Recorder
-Capture SAP GUI interactions and get a ready-to-run Python script.
+## Status and roadmap
 
-1. Click **Start Recording** — SAP's built-in recorder captures every action.
-2. Perform your steps in SAP (navigate, type, click, press Enter, …).
-3. Click **Stop** — the converted Python code appears immediately.
-4. Switch the **Language** dropdown between **Python** and **VBScript (raw)**.
-5. **+ Session Info** inserts a comment with the current transaction, program, and screen.
-6. **Run** executes the script in a new process. **Save** writes it to disk.
+**Works today**
 
-### API Viewer
-Searchable reference browser for the entire SAP GUI Scripting API — 30+ types with all properties (name, type, read/write access) and methods (signature, return type, description). Filter by type name, property name, or method name.
+- [x] Live element tree for every open session, with filter and properties
+- [x] 41 actions, each run in the element's own session
+- [x] Element Library with groups, notes, JSON import and export, and generated code
+- [x] Recording through SAP's per-session recorder, converted to Python
+- [x] Searchable API reference
+- [x] Script diff and screen diff
+- [x] Three themes, remembered between runs
 
-### Comparator
-Two modes:
+**Coming next**
 
-- **Code Diff** — side-by-side unified diff between two script files or pasted code.
-- **Screen Diff** — capture two SAP session snapshots and compare element trees; added (green), removed (red), and changed (amber) elements are listed with property-level diffs.
-
-### Settings
-Choose between three colour themes (Dark / Light / SAP Blue); the change applies instantly.
-
-## Enabling SAP GUI scripting
-
-In SAP GUI: **Options → Accessibility & Scripting → Scripting** — enable "Enable scripting" and "Notify when a script attaches".
-
-On the server side, an administrator must set `sapgui/user_scripting = TRUE`.
-
-## Architecture
-
-**COM threading** — all COM calls run inside `QThread` subclasses that call `pythoncom.CoInitialize()` on entry and `CoUninitialize()` on exit. Only plain Python dataclasses (`SapElement`) are passed back to the Qt main thread via signals. COM dispatch objects never cross thread boundaries.
-
-**Action execution** — `core/actions.py` defines a catalogue of `Action` objects keyed by type. `get_actions_for_type(type_str)` returns the subset relevant to any element. `execute_action(sess, elem_id, key, params)` runs a single action and returns a result string, called from `_ActionThread` in the Analyzer.
-
-**VBS → Python conversion** — SAP's recorder outputs VBScript; `core/recorder.py` converts method calls (which need no parentheses in VBScript) to valid Python COM syntax and wraps action lines in the standard template.
-
-**Element Library persistence** — saved elements are stored in `~/.sap_gui_analyser/elements.json` and loaded on startup.
+- [ ] Show a script's output and errors in the Recorder after **Run**
+- [ ] Type colours in the Analyzer that adapt to the Light theme
+- [ ] Automated tests and a packaged Windows build
 
 ## Project structure
 
 ```
-main.py
-requirements.txt
+main.py                 Entry point
 core/
-  sap_com.py          COM bridge — SapElement dataclass, get_sap_tree()
-  actions.py          Action catalogue + execute_action() dispatcher
-  recorder.py         VBS→Python converter, recording helpers
-  sap_api_data.py     Static API reference database
+  sap_com.py            COM bridge: SapElement snapshots, session and ID helpers
+  actions.py            Action catalogue and live dispatcher
+  recorder.py           Per-session recording and the VBScript → Python converter
+  sap_api_data.py       SAP GUI Scripting API reference data
 ui/
-  main_window.py      QMainWindow, tab container
-  analyzer_widget.py  Analyzer tab — tree, properties, action panel
-  elements_widget.py  Element Library tab
-  recorder_widget.py  Recorder tab
-  api_viewer_widget.py API Viewer tab
-  comparator_widget.py Comparator tab
-  settings_widget.py  Settings tab
-  themes.py           Dark / Light / SAP Blue Qt stylesheets
-  syntax.py           QSyntaxHighlighter (Python + VBScript)
-reference app/        Closed-source reference binaries (read-only)
+  main_window.py        Main window and tabs
+  analyzer_widget.py    Analyzer: tree, properties, actions, on-screen highlight
+  elements_widget.py    Element Library
+  recorder_widget.py    Recorder and code editor
+  api_viewer_widget.py  API Viewer
+  comparator_widget.py  Code diff and screen diff
+  settings_widget.py    Theme choice and About
+  themes.py             Dark, Light and SAP Blue stylesheets
+  syntax.py             Python and VBScript highlighting
 ```
+
+The Element Library is stored in `~/.sap_gui_analyser/elements.json`.
+
+## Acknowledgements
+
+Inspired by [Scripting Tracker](https://community.sap.com/t5/technology-blog-posts-by-members/scripting-tracker-development-tool-for-sap-gui-scripting/ba-p/13282144) by Stefan Schnell. The Python script template follows the structure of its Python/SAP GUI snippet.
+
+## Author
+
+**Ghaith ABDESSALEM** · [GitHub](https://github.com/Ghaith-Automation-Consultant)
 
 ## License
 
-Open-source. The `reference app/` directory contains third-party binaries not covered by this project's license.
+No license has been chosen yet. Until one is added, all rights are reserved by the author.
