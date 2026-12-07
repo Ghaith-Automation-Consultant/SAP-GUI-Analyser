@@ -1,0 +1,45 @@
+# ── Python ────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+*.spec
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ── Virtual environments ─────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Local reference material (not part of this project) ──────────────
+# Saved SAP Community article and its assets
+Scripting Tracker - Development Tool for SAP GUI S... - SAP Community.html
+Scripting Tracker - Development Tool for SAP GUI S... - SAP Community_files/
+# Upstream Scripting Tracker download
+SAP-Scripting-tracker-main/
+# Closed-source reference binaries (third-party, not redistributable)
+reference app/
+
+# ── Editors / OS ─────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Claude Code local settings ───────────────────────────────────────
+.claude/settings.local.json
+
+# ── Runtime artefacts ────────────────────────────────────────────────
+*.log
+sap_st_recording.vbs
+sap_st_run.py
