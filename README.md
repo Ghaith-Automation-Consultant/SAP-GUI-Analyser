@@ -44,6 +44,28 @@ Writing an SAP GUI script usually means recording a flow, reading the generated 
 - 🔀 **Comparator:** a side-by-side diff of two scripts, or a Screen Diff of two captures that lists added, removed, and changed elements.
 - 🎨 **Three themes:** Dark, Light, and SAP Blue, remembered between runs.
 
+## See it in action
+
+Each clip shows SAP-GUI-Analyser (right) working on a live session of [GUI Sandbox](#try-it-without-an-sap-system) (left), a local SAP GUI simulator with fictional data. Nothing in the sandbox is clicked by hand: every change comes from the Analyser.
+
+**Inspect a screen, then drive it.** Refresh the tree, set the table name, send F7 and F8, and read a cell from the results grid.
+
+<img src="docs/assets/videos/inspect-and-drive.gif" alt="The Analyzer reads the SE16 screen of GUI Sandbox, writes SFLIGHT into the table-name field, sends F7 and F8, then reads row 0 of column CARRID from the results grid: 'SX'" width="860">
+
+<sub>Full resolution: <a href="docs/assets/videos/inspect-and-drive.mp4">inspect-and-drive.mp4</a></sub>
+
+**Screen Diff.** Capture the selection screen, press F8, capture the results screen, and compare.
+
+<img src="docs/assets/videos/screen-diff.gif" alt="Screen Diff: capture A on the SE16 selection screen, F8 in the sandbox, capture B on the results screen, then a list of added, removed and changed elements" width="860">
+
+<sub>Full resolution: <a href="docs/assets/videos/screen-diff.mp4">screen-diff.mp4</a></sub>
+
+**Run a converted recording.** The Recorder's Python runs in a new process and drives the session from SAP Easy Access to the flight list.
+
+<img src="docs/assets/videos/run-a-script.gif" alt="The Recorder tab runs a converted SE16 recording; GUI Sandbox goes from Easy Access to the SFLIGHT results list" width="860">
+
+<sub>Full resolution: <a href="docs/assets/videos/run-a-script.mp4">run-a-script.mp4</a></sub>
+
 ## Take a look
 
 <table>
@@ -121,7 +143,7 @@ You need Windows, Python 3.10 or later, and either SAP GUI for Windows with scri
 
 ## Try it without an SAP system
 
-[GUI Sandbox](https://github.com/Ghaith-Automation-Consultant/GUI_Sandbox) is a local simulator of the SAP GUI Scripting object model. It registers as `SAPGUI`, so SAP-GUI-Analyser connects to it exactly as it would to SAP GUI. Every screenshot on this page was taken that way, against fictional sample data.
+[GUI Sandbox](https://github.com/Ghaith-Automation-Consultant/GUI_Sandbox) is a local simulator of the SAP GUI Scripting object model. It registers as `SAPGUI`, so SAP-GUI-Analyser connects to it exactly as it would to SAP GUI. Every screenshot and clip on this page was made that way, against fictional sample data.
 
 ```bash
 # Terminal 1: start the sandbox (close SAP Logon first)
@@ -136,7 +158,7 @@ python main.py
 
 In the sandbox, open `SE16`, enter `SFLIGHT`, and press F7 then F8. In the Analyzer, select the results grid, choose **Get Cell Value**, and read row `0`, column `CARRID`.
 
-GUI Sandbox doesn't implement recording or window handles, so use a real SAP GUI to try the Recorder and the **Show** button.
+GUI Sandbox doesn't implement recording, window handles or real screen coordinates, so use a real SAP GUI to try recording, the **Show** button and the on-screen highlight. Running a script from the Recorder works on both.
 
 ## From recording to Python
 

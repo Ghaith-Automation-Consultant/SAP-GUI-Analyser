@@ -91,6 +91,8 @@ Always get the settings store from `app_settings()` in `ui/settings_widget.py` (
 
 `docs/assets/screenshots/` holds the README images. They are captured by running the app against GUI Sandbox (a local SAP GUI simulator, `python main.py --env NL` in that repo) and grabbing each tab with `QWidget.grab()`. Use fictional sandbox data only — never screenshots of a live SAP system.
 
+`docs/assets/videos/` holds the README clips (GIF for the page, MP4 at full resolution). Each frame puts the sandbox window (captured with `PrintWindow`, never the desktop) beside the Analyser (`QWidget.grab()`), with the Analyser driven step by step and the result values coming from the real calls.
+
 ### Filter
 
 `AnalyzerWidget._apply_filter()` hides tree items that don't match (or whose subtree doesn't match) the filter string. Matching is checked against `id`, `text`, `name`, and `type` (case-insensitive).
